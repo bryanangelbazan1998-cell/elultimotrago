@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El Último Trago - El Juego</title>
+    <!-- Iconos limpios y divertidos para las cartas de acción -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --bg-inicio: #0f0f12;
+            --mente: #1b4d3e;
+            --mente-border: #2ecc71;
+            --accion-grupo: #1b365d;
+            --accion-border: #3498db;
+            --text-light: #ffffff;
+            --accent: #f1c40f;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Montserrat', 'Segoe UI', Helvetica, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-inicio);
+            color: var(--text-light);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow: hidden;
+            transition: background-color 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* --- PANTALLA DE INICIO --- */
+        #pantalla-inicio {
+            text-align: center;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 25px;
+        }
+
+        h1 {
+            font-size: 3.2rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: -1px;
+            text-shadow: 0px 4px 20px rgba(0,0,0,0.7);
+            color: var(--accent);
+            line-height: 1.1;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #a0a0aa;
+            font-weight: 500;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #f1c40f, #f39c12);
+            color: #121214;
+            font-size: 1.4rem;
+            font-weight: 800;
+            padding: 16px 45px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0px 8px 25px rgba(241, 196, 15, 0.4);
+            transition: transform 0.1s, box-shadow 0.2s;
+            text-transform: uppercase;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+            box-shadow: 0px 4px 10px rgba(241, 196, 15, 0.2);
+        }
+
+        /* --- PANTALLA DE JUEGO --- */
+        #pantalla-juego {
+            display: none;
+            width: 100%;
+            max-width: 420px;
+            height: 100vh;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 25px 20px;
+        }
+
+        .header-juego {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+        }
+
+        #contador-cartas {
+            font-size: 0.95rem;
+            font-weight: 700;
+            background: rgba(255,255,255,0.1);
+            padding: 6px 14px;
+            border-radius: 20px;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .btn-salir {
+            background: rgba(255, 255, 255, 0.08);
+            color: #ccc;
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 8px 18px;
+            border-radius: 20px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        /* --- CONTENEDOR DE LA CARTA --- */
+        .contenedor-carta {
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            perspective: 1200px;
+            margin: 20px 0;
+            position: relative;
+        }
+
+        .carta {
+            width: 100%;
+            height: 90%;
+            max-height: 480px;
+            background: rgba(20, 20, 25, 0.65);
+            border-radius: 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 35px 25px;
+            text-align: center;
+            transform-style: preserve-3d;
+            transition: transform 0.3s ease, opacity 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+        }
+
+        .animar-carta {
+            animation: swapCard 0.4s ease-out;
+        }
+
+        @keyframes swapCard {
+            0% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
+            50% { transform: translate3d(120px, -15px, 80px) rotate(8deg); opacity: 0; }
+            51% { transform: translate3d(-120px, 15px, -80px) rotate(-8deg); opacity: 0; }
+            100% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
+        }
+
+        .tag-categoria {
+            align-self: center;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            font-weight: 900;
+            letter-spacing: 2.5px;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 6px 16px;
+            border-radius: 30px;
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+
+        .titulo-carta {
+            font-size: 2.1rem;
+            font-weight: 900;
+            margin: 10px 0;
+            text-transform: uppercase;
+            letter-spacing: -0.5px;
+            color: #fff;
+        }
+
+        .descripcion-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            padding: 0 10px;
+        }
+
+        .descripcion-carta {
+            font-size: 1.25rem;
+            line-height: 1.5;
+            color: #e4e4e7;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            font-weight: 500;
+        }
+
+        /* --- BOTÓN DE DETALLES --- */
+        .btn-info {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: var(--accent);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            flex-shrink: 0;
+        }
+
+        .btn-info:active {
+            transform: scale(0.9);
+            background: rgba(255,255,255,0.25);
+        }
+
+        /* --- CONTENEDOR DE ICONO/ILUSTRACIÓN --- */
+        .icono-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 90px;
+            height: 90px;
+            border-radius: 50px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: var(--accent);
+            box-shadow: inset 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        .castigo-carta {
+            font-size: 1.1rem;
+            font-weight: 800;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 14px;
+            border-radius: 14px;
+            border-top: 2px solid rgba(255,255,255,0.1);
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* --- VENTANA MODAL DE DETALLES --- */
+        .modal-ayuda {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 15, 18, 0.95);
+            border-radius: 24px;
+            z-index: 10;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+            text-align: center;
+            animation: fadeIn 0.2s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .modal-ayuda h3 {
+            font-size: 1.4rem;
+            color: var(--accent);
+            margin-bottom: 15px;
+            text-transform: uppercase;
+        }
+
+        .modal-ayuda p {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #e4e4e7;
+            margin-bottom: 25px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- PANTALLA DE INICIO -->
+    <div id="pantalla-inicio">
+        <h1>El Último<br>Trago</h1>
+        <p class="subtitle">el ultimo juego</p>
+        <button class="btn" onclick="iniciarJuego()">¡JUGAR!</button>
+    </div>
+
+    <!-- PANTALLA DE JUEGO -->
+    <div id="pantalla-juego">
+        <div class="header-juego">
+            <div id="contador-cartas">Cartas: 0/40</div>
+            <button class="btn-salir" onclick="salirJuego()">Salir</button>
+        </div>
+
+        <div class="contenedor-carta">
+            <!-- CARTA PRINCIPAL -->
+            <div id="carta-elemento" class="carta" onclick="controlClickCarta(event)">
+                <div id="carta-categoria" class="tag-categoria">Categoría</div>
+                <div id="carta-titulo" class="titulo-carta">Título</div>
+                
+                <div class="descripcion-wrapper">
+                    <div id="carta-descripcion" class="descripcion-carta">
+                        <span id="texto-descripcion">Instrucción.</span>
+                        <div id="contenedor-icono" class="icono-container">
+                            <i id="icono-elemento" data-lucide="beer" style="width: 45px; height: 45px;"></i>
+                        </div>
+                    </div>
+                    <!-- BOTÓN DE INFORMACIÓN EXTRA -->
+                    <button class="btn-info" onclick="abrirAyuda(event)">
+                        <i data-lucide="help-circle" style="width: 20px; height: 20px;"></i>
+                    </button>
+                </div>
+
+                <div id="carta-castigo" class="castigo-carta">Castigo</div>
+            </div>
+
+            <!-- MODAL DE EXPLICACIÓN DETALLADA -->
+            <div id="modal-ayuda" class="modal-ayuda" onclick="cerrarAyuda()">
+                <h3>¿Cómo se juega?</h3>
+                <p id="texto-ayuda">Detalles paso a paso del juego.</p>
+                <button class="btn-salir" style="background: var(--accent); color: #121214; border: none;">Entendido</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // BASE DE DATOS DE 40 CARTAS CON EXPLICACIONES EXTRA INCORPORADAS
+        const mazoOriginal = [
+            // --- CATEGORÍA: MENTE (20 CARTAS) ---
+            { 
+                categoria: "Mente 🧠", tipo: "mente", titulo: "Cultura", 
+                desc: "Nombres de marcas de cerveza o licores.", 
+                castigo: "Toman 2 tragos los que se equivoquen.",
+                ayuda: "Quien sacó la carta dice una marca (Ej: 'Corona'). El de la derecha dice otra sin repetir (Ej: 'Heineken'). Siguen en orden. Pierde el primero que repita una marca o tarde más de 3 segundos."
+            },
+            { 
+                categoria: "Mente 🧠", tipo: "mente", titulo: "Cultura", 
+                desc: "Países que jueguen el Mundial de Fútbol.", 
+                castigo: "Toman 2 tragos los que se queden callados.",
+                ayuda: "Digan en ronda países clasificados históricamente a mundiales. No vale inventar nombres ni repetir."
+            },
+            { 
+                categoria: "Mente 🧠", tipo: "mente", titulo: "Cultura", 
+                desc: "Cosas que encuentras en una discoteca o bar.", 
+                castigo: "Toman 2 tragos los lentos.",
+                ayuda: "Vayan nombrando objetos rápidos: 'Hielo', 'Vasos', 'Luces', 'DJ'. Ritmo veloz, si te trabas, bebes."
+            },
+            { 
+                categoria: "Mente 🧠", tipo: "mente", titulo: "El PUM", 
+                desc: "Empiecen a contar en orden (1, 2...). Números que terminen en 7 o múltiplos de 7 se cambia por '¡PUM!'.", 
+                castigo: "3 Tragos al que la riegue.",
+                ayuda: "Cuenten de corrido: El jugador 1 dice '1', el 2 dice '2'... Al llegar a 7, 14, 17, 21, 27, etc., se debe decir '¡PUM!' en vez del número. Si dices el número real por error, tomas."
+            },
+            { 
+                categoria: "Mente 🧠", tipo: "mente", titulo: "Caricachupas", 
+                desc: "Al ritmo de los aplausos: 'Caricachupas presenta, nombres de bandas o artistas de Reggaetón/Urbano'.", 
+                castigo: "Toma 2 tragos.",
+                ayuda: "Todos siguen el ritmo marcando dos palmadas en las piernas y dos aplausos. En tu turno dices un cantante manteniendo el tempo. Si rompes el ritmo, tomas."
+            },
+            { 
+                categoria: "Mente 🧠", tipo: "mente", titulo: "La Rima", 
+                desc: "Di una palabra. El de tu derecha debe decir una que rime en menos de 3 segundos.", 
+                castigo: "Toma 2 tragos.",
+                ayuda: "Tú dices por ejemplo 'Botella'. El siguiente debe decir 'Estrella', el otro 'Ella'. No se valen verbos terminados en -ar, -er, -ir."
+            },
+            { 
+                categoria: "Mente 🧠", tipo: "mente", titulo: "Cultura", 
+                desc: "Videojuegos famosos (consolas, PC o móvil).", 
+                castigo: "Toma 2 tragos el primero en repetir.",
+                ayuda: "Ronda clásica de títulos. Ejemplos válidos: 'GTA', 'FIFA', 'Tetris', 'Candy Crush'. Quedarse callado penaliza."
+            },
+            { 
+                categoria: "Mente 🧠", tipo: "mente", titulo: "El Abecedario", 
+                desc: "Elige un tema. Tú dices algo con la 'A', el siguiente con la 'B', luego la 'C' y así sucesivamente.", 
+                castigo: "2 Tragos al que se trabe.",
+                ayuda: "Si el tema es 'Comida': Jugador 1 dice 'Arroz', jugador 2 'Burrito', jugador 3 'Coco'. Se sigue estrictamente el alfabeto."
+            },
+            { 
+                categoria: "Mente 🧠", tipo: "mente", titulo: "Cultura", 
+                desc: "Aplicaciones o Redes Sociales que todos tengan instaladas.", 
+                castigo: "Toma 2 tragos.",
+                ayuda: "Mencionen apps rápido: 'Instagram', 'TikTok', 'WhatsApp', 'Uber'. Al primero que se le borre el casete, bebe."
+            },
+            { 
+                categoria: "Mente 🧠", tipo: "mente", titulo: "Asociación", 
+                desc: "Di una palabra rápida. El siguiente debe decir otra relacionada inmediatamente.", 
+                castigo: "Toma 2 tragos si tardas.",
+                ayuda: "Si dices 'Playa', el siguiente debe decir 'Mar', el otro 'Pescado', el otro 'Anzuelo'. Conexión mental veloz, sin pausas."
+            },
+            { 
+                categoria: "Mente 🧠", tipo: "mente", titulo: "Cultura", 
+                desc: "Nombres de superhéroes o personajes de películas de acción.", 
+                castigo: "Toma 2 tragos.",
+                ayuda: "Ronda ágil de cultura pop: 'Batman', 'John Wick', 'Iron Man'. Quien repita un personaje toma su trago."
+            },
+            { 
+                categoria: "Mente 🧠", tipo: "mente", titulo: "Palabras Prohibidas", 
+                desc: "Elige una palabra común (ej: 'Sí' o 'No'). Nadie puede decirla durante los próximos 3 turnos de cartas.", 
+                castigo: "1 Trago por cada desliz.",
+                ayuda: "Tú fijas la ley. Si prohíbes el 'No', la gente tendrá que hablar con cuidado en los siguientes turnos de otros jugadores. Quien caiga por despiste, toma inmediatamente."
+            },
+            { 
+                categoria: "Mente 🧠", tipo: "mente", titulo: "Cultura", 
+                desc: "Marcas de autos conocidas a nivel mundial.", 
+                castigo: "Toma 2 tragos el que falle.",
+                ayuda: "Ronda directa: 'Toyota', 'Chevrolet', 'BMW'. El que empiece a dudar o repita una marca, pierde."
+            },
+            { 
+                categoria: "Mente 🧠", tipo: "mente", titulo: "El Ping-Pong", 
+                desc: "Di una palabra. El siguiente tiene un segundo para decir un antónimo.", 
+                castigo: "Toma 2 tragos si te demoras.",
+                ayuda: "Juego directo uno a uno en la ronda: 'Blanco' -> 'Negro', 'Fuego' -> 'Agua', 'Frío' -> 'Calor'. Respuesta relámpago obligatoria."
+            },
+            { 
+                categoria: "Mente 🧠", tipo: "mente", titulo: "Cultura", 
+                desc: "Nombres de equipos de fútbol americanos o europeos.", 
+                castigo: "Toma 2 tragos.",
+                ayuda: "Nombren clubes profesionales reales. No valen inventos de ligas barriales."
+            },
+            { 
+                categoria: "Mente 🧠", tipo: "mente", titulo: "Sílabas Cruzadas", 
+                desc: "Di una palabra de dos sílabas (CA-SA). El de tu derecha debe empezar otra usando la última sílaba (SA-PO).", 
+                castigo: "2 Tragos si te quedas pensando.",
+                ayuda: "Cadena silábica: Si termina en PO, el siguiente dice 'PO-LLO', el otro dice 'LLO-RE-RA'. Se toma como referencia solo la última sílaba."
+            },
+            { 
+                categoria: "Mente 🧠", tipo: "mente", titulo: "Cultura", 
+                desc: "Películas famosas de terror o suspenso.", 
+                castigo: "Toma 2 tragos.",
+                ayuda: "Ronda clásica de cine de miedo: 'El Conjuro', 'Anabelle', 'Shrek' (si el grupo acepta chistes). Repetir se penaliza."
+            },
+            { 
+                categoria: "Mente 🧠", tipo: "mente", titulo: "Canciones", 
+                desc: "Di el nombre de un temazo. El de tu derecha debe cantar la siguiente línea o el coro de inmediato.", 
+                castigo: "Toma 2 tragos si no das el tono.",
+                ayuda: "Dices por ejemplo: 'Tusa'. El de tu derecha tiene que cantar: 'Ya no tiene excusa...' de forma fluida."
+            },
+            { 
+                categoria: "Mente 🧠", tipo: "mente", titulo: "Cultura", 
+                desc: "Nombres de ciudades del país o capitales del mundo.", 
+                castigo: "Toma 2 tragos.",
+                ayuda: "Geografía rápida en círculo. El que repita provincia, ciudad o capital va para atrás con la bebida."
+            },
+            { 
+                categoria: "Mente 🧠", tipo: "mente", titulo: "Palabra Larga", 
+                desc: "Tienes 5 segundos para decir la palabra más larga que recuerdes. Se compara la longitud con el resto.", 
+                castigo: "El que diga la más corta, toma 2.",
+                ayuda: "Cada quien dice su palabra en su turno rápidamente (Ej: 'Electroencefalografista'). El que tire la palabra con menos letras al final de la vuelta, bebe."
+            },
+
+            // --- CATEGORÍA: ACCIÓN (20 CARTAS) ---
+            { 
+                categoria: "Acción ⚡", tipo: "accion", titulo: "¡Manotazo!", 
+                desc: "Pon la mano en el centro de la mesa inmediatamente. Todos deben poner la suya encima.", 
+                castigo: "El último en reaccionar toma 2 tragos.", icono: "hand",
+                ayuda: "Quien saca la carta estampa su mano en la mesa. Al instante, todos tiran la suya arriba armando una torre de manos. El que quede hasta arriba de la pila por lento, toma."
+            },
+            { 
+                categoria: "Acción ⚡", tipo: "accion", titulo: "¡Pisa Tierra!", 
+                desc: "Todos deben levantar ambos pies del suelo de inmediato y dejarlos arriba por 5 segundos.", 
+                castigo: "El último en levantar los pies toma 2 tragos.", icono: "footprints",
+                ayuda: "Nadie puede tocar el suelo con los pies. Sostenlos en el aire o apóyalos en tu silla. El último en reaccionar recibe el castigo."
+            },
+            { 
+                categoria: "Acción ⚡", tipo: "accion", titulo: "Simón Dice", 
+                desc: "Da una orden rápida de acción física.", 
+                castigo: "El último en cumplir toma 2 tragos.", icono: "megaphone",
+                ayuda: "Tú eres Simón. Ordenas algo veloz: 'Simón dice que toquen su zapato derecho'. El último del grupo en hacerlo, bebe."
+            },
+            { 
+                categoria: "Acción ⚡", tipo: "accion", titulo: "Aplauso Doble", 
+                desc: "Da dos aplausos rápidos en la mesa. El de tu derecha debe imitarlos fijando el ritmo, y así sucesivamente.", 
+                castigo: "El que pierda el compás toma 2 tragos.", icono: "clapperboard",
+                ayuda: "Das dos golpes y pasas la posta a la derecha. Se debe mantener exactamente el mismo espacio de tiempo entre aplausos. El que se adelante o se retrase, pierde."
+            },
+            { 
+                categoria: "Acción ⚡", tipo: "accion", titulo: "Guiño Asesino", 
+                desc: "Elige discretamente a una víctima y pégale un guiño. Si te descubre otra persona antes, fallas.", 
+                castigo: "Si lo logras, el objetivo toma 2. Si te atrapan, tomas tú.", icono: "eye",
+                ayuda: "Tienes toda la ronda actual para intentar guiñarle el ojo a alguien sin que el resto del grupo se dé cuenta. Si lo logras y tu objetivo lo nota, este toma. Si te interceptan in fraganti, tomas tú."
+            },
+            { 
+                categoria: "Acción ⚡", tipo: "accion", titulo: "¡Brazos Arriba!", 
+                desc: "Levanta las dos manos inmediatamente de forma recta hacia el techo.", 
+                castigo: "El último jugador en levantar los brazos toma 2 tragos.", icono: "arrow-up-to-line",
+                ayuda: "Reflejos puros. Levanta las manos apenas se lea la carta. El último en percatarse pierde."
+            },
+            { 
+                categoria: "Acción ⚡", tipo: "accion", titulo: "Efecto Espejo", 
+                desc: "Toca tu oreja izquierda con tu mano derecha. Todos deben imitar exactamente la postura contraria en espejo.", 
+                castigo: "El que se confunda toma 2 tragos.", icono: "sparkles",
+                ayuda: "Tú haces la postura. Como es efecto espejo, los demás deben hacerlo al revés (oreja derecha con mano izquierda). El que use la mano errónea por inercia, toma."
+            },
+            { 
+                categoria: "Acción ⚡", tipo: "accion", titulo: "Guardaespaldas", 
+                desc: "Te conviertes en VIP. Cuando simules un disparo apuntándote a la cabeza, todos deben saltar a cubrirte.", 
+                castigo: "El último peón en reaccionar toma 3 tragos.", icono: "shield-alert",
+                ayuda: "Guárdate la acción. En cualquier momento del juego (incluso turnos de otros), pon tus dedos en forma de pistola apuntándote y simula peligro. El último en poner su mano sobre ti para salvarte, toma."
+            },
+            { 
+                categoria: "Acción ⚡", tipo: "accion", titulo: "Piedra o Tijera", 
+                desc: "Elige a un rival directo de la mesa y jueguen una única ronda rápida a muerte súbita.", 
+                castigo: "El que pierda se toma 2 tragos.", icono: "scissors",
+                ayuda: "Duelo clásico instantáneo. Sacan piedra, papel o tijera a la de tres. El perdedor bebe."
+            },
+            { 
+                categoria: "Acción ⚡", tipo: "accion", titulo: "Moneda Virtual", 
+                desc: "Pide cara o cruz y lanza una moneda real (o una imaginaria al aire).", 
+                castigo: "Si fallas el pronóstico, te toca tomar 2.", icono: "coins",
+                ayuda: "Lanzas una moneda. Si sale lo que predijiste te salvas, si no, te toca vaciar parte del vaso."
+            },
+            { 
+                categoria: "Acción ⚡", tipo: "accion", titulo: "Duelo Visual", 
+                desc: "Mira fijamente a un jugador a los ojos sin parpadear. El primero en sonreír o desviar la mirada pierde.", 
+                castigo: "El perdedor toma 2 tragos.", icono: "smile",
+                ayuda: "Elige un contrincante. Se miran fijo a los ojos. El primero que pestañee, se tiente de la risa o agache la mirada, pierde."
+            },
+            { 
+                categoria: "Acción ⚡", tipo: "accion", titulo: "La Cascada", 
+                desc: "Empiezas a tomar tú. El de tu derecha arranca cuando tú empieces. Nadie se detiene hasta que el de su izquierda pare.", 
+                castigo: "Fondo grupal controlado.", icono: "droplet",
+                ayuda: "Tú empiezas a beber. El jugador 2 solo puede empezar a beber cuando tú arranques. Tú decides cuándo parar. El jugador 2 solo puede parar después de ti, el 3 después del 2, y así sucesivamente."
+            },
+            { 
+                categoria: "Acción ⚡", tipo: "accion", titulo: "El Espejo", 
+                desc: "Elige un gemelo de bebida. Cada vez que tú tengas que tomar por cualquier motivo, él te acompaña.", 
+                castigo: "Dura hasta que se complete una vuelta.", icono: "users",
+                ayuda: "Vinculas tu vaso al de otro jugador. Si en los siguientes turnos caes en un castigo, tu gemelo elegido tendrá que tomar la misma cantidad de tragos a la par tuya."
+            },
+            { 
+                categoria: "Acción ⚡", tipo: "accion", titulo: "El Dictador", 
+                desc: "Tienes el poder absoluto de mandar a tomar a 3 personas de la mesa.", 
+                castigo: "Los elegidos obedecen en silencio.", icono: "crown",
+                ayuda: "Tienes 3 tragos de castigo para regalar. Puedes darle 1 trago a tres personas diferentes, o clavarle los 3 tragos directos a un solo jugador."
+            },
+            { 
+                categoria: "Acción ⚡", tipo: "accion", titulo: "Brazo Cruzado", 
+                desc: "Enlaza tu brazo con el de tu vecino de la izquierda y tómate un trago corto de tu propio vaso.", 
+                castigo: "1 Trago si salvas el líquido.", icono: "link",
+                ayuda: "Crucen los brazos por el interior (estilo brindis clásico europeo) y beban un sorbo sin derramar ni una gota en la mesa."
+            },
+            { 
+                categoria: "Acción ⚡", tipo: "accion", titulo: "Mensaje Secreto", 
+                desc: "Susúrrale una frase ridícula al de tu derecha. Debe pasarla. Si el mensaje final muta por completo, toman todos.", 
+                castigo: "2 Tragos grupales por sordera.", icono: "message-square-text",
+                ayuda: "Dile un secreto rápido al oído al de al lado. Este lo pasa al siguiente. El último lo dice en voz alta. Si no tiene nada que ver con lo que iniciaste, todo el grupo está castigado."
+            },
+            { 
+                categoria: "Acción ⚡", tipo: "accion", titulo: "Pulgares Fuertes", 
+                desc: "Reta al jugador de enfrente a un pulso clásico de pulgares sobre la mesa.", 
+                castigo: "El que quede atrapado por 3 segundos toma 2.", icono: "swords",
+                ayuda: "Enganchen sus manos dejando el pulgar libre. Cuenten 1, 2, 3 e intenten pisar el pulgar del rival. Mantenerlo inmóvil durante 3 segundos da la victoria."
+            },
+            { 
+                categoria: "Acción ⚡", tipo: "accion", titulo: "¡Giro Total!", 
+                desc: "Párate de tu asiento y da una vuelta completa sobre tu propio eje caminando hacia atrás.", 
+                castigo: "Si trastabillas o pierdes la línea, tomas 2.", icono: "refresh-cw",
+                ayuda: "Reto físico de equilibrio. Levántate y retrocede completando un círculo perfecto sobre tus pasos. Si la noche ya te pegó y te tambaleas, tomas."
+            },
+            { 
+                categoria: "Acción ⚡", tipo: "accion", titulo: "Escudo Humano", 
+                desc: "Elige a un protector. Durante las próximas 3 cartas, si pierdes un reto, él puede beber por ti.", 
+                castigo: "Uso estratégico único.", icono: "shield",
+                ayuda: "Nombra a tu salvador. Si en las próximas 3 jugadas cometes un error en un juego de mente o acción, tu escudo humano puede recibir el castigo en tu lugar si así lo desea."
+            },
+            { 
+                categoria: "Acción ⚡", tipo: "accion", titulo: "¡El Suelo es Lava!", 
+                desc: "Grita '¡El suelo es lava!' de golpe. Todos deben trepar los pies en las patas de su asiento.", 
+                castigo: "El último en despegar del piso toma 2 tragos.", icono: "flame",
+                ayuda: "En cuanto aparezca la carta, grítalo con fuerza. Todo el grupo debe reaccionar subiendo los pies a las sillas. El último que toque el piso se quema y toma."
+            }
+        ];
+
+        let mazoJuego = [];
+        let cartaActualIndex = 0;
+
+        function mazoMezclado(array) {
+            let mazoCopia = [...array];
+            for (let i = mazoCopia.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [mazoCopia[i], mazoCopia[j]] = [mazoCopia[j], mazoCopia[i]];
+            }
+            return mazoCopia;
+        }
+
+        function iniciarJuego() {
+            mazoJuego = mazoMezclado(mazoOriginal);
+            cartaActualIndex = 0;
+            document.getElementById('pantalla-inicio').style.display = 'none';
+            document.getElementById('pantalla-juego').style.display = 'flex';
+            desplegarCarta();
+        }
+
+        function desplegarCarta() {
+            if (cartaActualIndex >= mazoJuego.length) {
+                mazoJuego = mazoMezclado(mazoOriginal);
+                cartaActualIndex = 0;
+            }
+
+            const carta = mazoJuego[cartaActualIndex];
+            const elemCarta = document.getElementById('carta-elemento');
+
+            if (carta.tipo === "mente") {
+                document.body.style.backgroundColor = "var(--mente)";
+                elemCarta.style.borderColor = "var(--mente-border)";
+                elemCarta.style.boxShadow = "0 15px 35px rgba(46, 204, 113, 0.25)";
+            } else {
+                document.body.style.backgroundColor = "var(--accion-grupo)";
+                elemCarta.style.borderColor = "var(--accion-border)";
+                elemCarta.style.boxShadow = "0 15px 35px rgba(52, 152, 219, 0.25)";
+            }
+
+            document.getElementById('carta-categoria').innerText = carta.categoria;
+            document.getElementById('carta-titulo').innerText = carta.titulo;
+            document.getElementById('texto-descripcion').innerText = carta.desc;
+            document.getElementById('carta-castigo').innerText = carta.castigo;
+            
+            // Renderizar icono dinámico de acción
+            const contenedorIcono = document.getElementById('contenedor-icono');
+            const elementoIcono = document.getElementById('icono-elemento');
+
+            if (carta.tipo === "accion" && carta.icono) {
+                elementoIcono.setAttribute('data-lucide', carta.icono);
+                contenedorIcono.style.display = 'flex';
+            } else {
+                contenedorIcono.style.display = 'none';
+            }
+
+            // Actualizar la ayuda interna
+            document.getElementById('texto-ayuda').innerText = carta.ayuda;
+            
+            lucide.createIcons();
+            document.getElementById('contador-cartas').innerText = `Cartas: ${cartaActualIndex + 1}/${mazoJuego.length}`;
+        }
+
+        // Controlar que al tocar el botón de ayuda NO se pase la carta por accidente
+        function controlClickCarta(event) {
+            siguienteCarta();
+        }
+
+        function siguienteCarta() {
+            const elemCarta = document.getElementById('carta-elemento');
+            elemCarta.classList.add('animar-carta');
+            
+            setTimeout(() => {
+                cartaActualIndex++;
+                desplegarCarta();
+            }, 200);
+
+            setTimeout(() => {
+                elemCarta.classList.remove('animar-carta');
+            }, 400);
+        }
+
+        function abrirAyuda(event) {
+            event.stopPropagation(); // Evita que pase la carta al tocar el botón de info
+            document.getElementById('modal-ayuda').style.display = 'flex';
+        }
+
+        function cerrarAyuda() {
+            document.getElementById('modal-ayuda').style.display = 'none';
+        }
+
+        function salirJuego() {
+            document.getElementById('pantalla-juego').style.display = 'none';
+            document.getElementById('pantalla-inicio').style.display = 'flex';
+            document.body.style.backgroundColor = 'var(--bg-inicio)';
+        }
+    </script>
+</body>
+</html>
